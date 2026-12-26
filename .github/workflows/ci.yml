@@ -59,7 +59,7 @@ jobs:
             exit 1
           }
           Write-Host "Using C# compiler: $compiler"
-          & $compiler /version
+          Write-Host "Version: $((Get-Item $compiler).VersionInfo.FileVersion)"
 
       - name: Build Lightweight Distribution ZIP
         shell: powershell
