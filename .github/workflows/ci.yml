@@ -7,6 +7,10 @@ on:
     branches: [ master, main ]
   workflow_dispatch:
 
+env:
+  PYTHONUTF8: "1"
+  PYTHONIOENCODING: utf-8
+
 jobs:
   fast-ci:
     name: Fast CI Check (Syntax, Manifests, Tier 1)
@@ -78,6 +82,10 @@ jobs:
       - name: Run Packaging & Lightweight Delivery Tests
         shell: powershell
         run: |
+          $pkgTmp = Join-Path $env:RUNNER_TEMP 'amp-pkg-tmp'
+          New-Item -ItemType Directory -Force -Path $pkgTmp | Out-Null
+          $env:TMP = $pkgTmp
+          $env:TEMP = $pkgTmp
           $env:PYTHONPATH = "."
           python -m unittest discover -s tests -p "test_packaging.py" -v
           python -m unittest discover -s tests -p "test_lightweight_delivery.py" -v
