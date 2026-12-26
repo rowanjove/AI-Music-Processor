@@ -13,6 +13,8 @@ from core.cache_manager import CacheManager
 from core.job_spec import freeze, validate, digest
 from core.pipeline import AudioPipeline
 
+ROOT = Path(__file__).resolve().parents[1]
+
 
 class AuditRegressions(unittest.TestCase):
     def setUp(self):

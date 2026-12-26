@@ -333,6 +333,14 @@ class NativeBootstrapHarness {
                 time.sleep(0.05)
             self.assertTrue((dev_root / "app-started.flag").is_file(),
                             "unmarked dev build keeps direct pythonw launch behavior")
+            # Wait for the detached stub pythonw.exe to finish exiting before temp dir cleanup.
+            stub_exe = dev_runtime / "pythonw.exe"
+            cleanup_deadline = time.monotonic() + 5
+            while stub_exe.exists() and time.monotonic() < cleanup_deadline:
+                try:
+                    stub_exe.unlink()
+                except PermissionError:
+                    time.sleep(0.1)
 
 
     def test_online_installer_handles_exit_code_and_retry_ui(self):
