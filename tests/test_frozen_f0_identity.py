@@ -12,6 +12,9 @@ from core.storage import CorruptJobError
 
 class FrozenF0IdentityTests(unittest.TestCase):
     def test_weight_change_rejects_resume(self):
+        kim_model = Path(__file__).resolve().parents[1] / "tools" / "UVR5" / "models" / "MDX_Net_Models" / "Kim_Vocal_2.onnx"
+        if not kim_model.is_file():
+            self.skipTest("Requires local proprietary model weights not tracked in public repository")
         with tempfile.TemporaryDirectory() as folder:
             model_path = Path(folder) / "model.pth"
             model_path.write_bytes(b"voice model")

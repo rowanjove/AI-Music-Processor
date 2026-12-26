@@ -57,6 +57,9 @@ def _by_id():
 
 class ComponentIdentityTests(unittest.TestCase):
     def test_new_jobs_record_catalog_identity(self):
+        kim_model = ROOT / "tools" / "UVR5" / "models" / "MDX_Net_Models" / "Kim_Vocal_2.onnx"
+        if not kim_model.is_file():
+            self.skipTest("Requires local proprietary model weights not tracked in public repository")
         first = capture_component_identity("voice_conversion", ROOT)
         second = capture_component_identity("voice_conversion", ROOT)
         self.assertEqual(first, second)
@@ -112,6 +115,9 @@ class ComponentIdentityTests(unittest.TestCase):
         self.assertIn("engine.separator.inst_hq_3", ids)
 
     def test_legacy_snapshot_restores_and_bad_hash_is_rejected(self):
+        kim_model = ROOT / "tools" / "UVR5" / "models" / "MDX_Net_Models" / "Kim_Vocal_2.onnx"
+        if not kim_model.is_file():
+            self.skipTest("Requires local proprietary model weights not tracked in public repository")
         with tempfile.TemporaryDirectory() as folder:
             pth = Path(folder) / "model.pth"
             pth.write_bytes(b"weights")
