@@ -20,6 +20,29 @@ ROOT = Path(__file__).resolve().parents[1]
 
 DSP_MODULES = {"numpy", "scipy", "soundfile", "librosa", "resampy"}
 HEAVY_MODULES = {"torch", "torchaudio", "faiss", "onnxruntime", "demucs", "basic_pitch"}
+LOCAL_ASSET_TESTS = {
+    "test_budgeted_search.py",
+    "test_component_platform.py",
+    "test_diagnostic_registry.py",
+    "test_external_acceptance.py",
+    "test_install_platform.py",
+    "test_lmms_project.py",
+    "test_model_calibration.py",
+    "test_online_components.py",
+    "test_pitch_suggestion.py",
+    "test_quick_self_test.py",
+    "test_separator_profile.py",
+    "test_separator_routing.py",
+    "test_voice_profile.py",
+    "test_voice_quality_flow.py",
+}
+
+
+def has_local_assets():
+    return (
+        (ROOT / "tools" / "RVC" / "RVC-beta-v2-0618" / "runtime" / "python.exe").is_file()
+        and (ROOT / "tools" / "UVR5" / "models" / "MDX_Net_Models" / "Kim_Vocal_2.onnx").is_file()
+    )
 
 
 def probe_environment():
@@ -67,14 +90,18 @@ def categorize_tests(test_dir: Path):
         "tier1_stdlib": [],
         "tier2_dsp": [],
         "tier3_heavy": [],
+        "tier4_local_assets": [],
     }
+    local_assets_present = has_local_assets()
 
     for tf in test_files:
         imports = analyze_test_file(tf)
         heavy_hits = sorted(imports & HEAVY_MODULES)
         dsp_hits = sorted(imports & DSP_MODULES)
 
-        if heavy_hits:
+        if tf.name in LOCAL_ASSET_TESTS and not local_assets_present:
+            categories["tier4_local_assets"].append(tf.name)
+        elif heavy_hits:
             categories["tier3_heavy"].append((tf.name, heavy_hits))
         elif dsp_hits:
             categories["tier2_dsp"].append((tf.name, dsp_hits))
@@ -140,6 +167,9 @@ def main():
         print(f"\nTier 3 (Heavy ML / frameworks): {len(cats['tier3_heavy'])} files")
         for name, deps in cats["tier3_heavy"]:
             print(f"  [T3] {name} (requires: {', '.join(deps)})")
+        print(f"\nTier 4 (Local unbundled runtime/weights): {len(cats['tier4_local_assets'])} files")
+        for name in cats["tier4_local_assets"]:
+            print(f"  [T4] {name} (requires local unbundled assets)")
 
     if args.run_tier:
         tier_key = f"{args.run_tier}_{'stdlib' if args.run_tier == 'tier1' else 'dsp' if args.run_tier == 'tier2' else 'heavy'}"

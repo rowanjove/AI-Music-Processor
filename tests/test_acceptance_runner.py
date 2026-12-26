@@ -33,7 +33,7 @@ class PortableAcceptanceRunnerTests(unittest.TestCase):
                 runner._output_path(root, data, "relative.json")
             with self.assertRaisesRegex(ValueError, "outside"):
                 runner._output_path(root, data, str(root / "bad.json"))
-            self.assertEqual(runner._output_path(root, data, str(data / "ok.json")), data / "ok.json")
+            self.assertEqual(runner._output_path(root, data, str(data / "ok.json")), (data / "ok.json").resolve())
 
 
 if __name__ == "__main__":

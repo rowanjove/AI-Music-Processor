@@ -42,6 +42,7 @@ class RuntimeManifestTests(unittest.TestCase):
         return path
 
     def _distribution(self, root, site_root, name, version, module_name):
+        root = Path(root).resolve()
         module = self._write(root, site_root / module_name / "__init__.py", ("ORIGIN = %r\n" % site_root.as_posix()).encode())
         info_root = root / site_root / (name.replace("-", "_") + "-" + version + ".dist-info")
         metadata = self._write(root, info_root / "METADATA", "Metadata-Version: 2.1\nName: %s\nVersion: %s\n\n" % (name, version))

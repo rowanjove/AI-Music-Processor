@@ -79,6 +79,7 @@ def _safe_relative(value):
 
 
 def _resolve_record_path(root, value, require_file=True):
+    root = Path(root).resolve(strict=False)
     value = _safe_relative(value)
     path = root.joinpath(*PurePosixPath(value).parts)
     resolved = path.resolve(strict=False)

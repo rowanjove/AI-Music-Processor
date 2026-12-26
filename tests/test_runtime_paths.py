@@ -36,10 +36,10 @@ class RuntimePathTests(unittest.TestCase):
             (app_root / 'runtime-manifest' / 'runtime.json').write_text('{}', encoding='utf-8')
             self.assertFalse(is_release_mode(app_root), 'runtime-manifest alone is not a release sentinel')
             dev = application_data_paths(app_root)
-            self.assertEqual(dev['config'], app_root / 'config')
-            self.assertEqual(dev['output'], app_root / 'output')
-            self.assertEqual(dev['temp'], app_root / 'temp')
-            self.assertEqual(dev['logs'], app_root / 'logs')
+            self.assertEqual(dev['config'], (app_root / 'config').resolve())
+            self.assertEqual(dev['output'], (app_root / 'output').resolve())
+            self.assertEqual(dev['temp'], (app_root / 'temp').resolve())
+            self.assertEqual(dev['logs'], (app_root / 'logs').resolve())
             self.assertFalse((app_root / 'config').exists())
 
             (app_root / PORTABLE_RELEASE_MARKER).write_text(PORTABLE_RELEASE_CONTENT, encoding='ascii')
@@ -59,6 +59,9 @@ class RuntimePathTests(unittest.TestCase):
             self.assertTrue(is_release_mode(manifest_root), 'a damaged marker must remain in release mode')
 
     def test_config_and_database_defaults_follow_release_root_without_copying_legacy_files(self):
+        rvc_python = Path(__file__).resolve().parents[1] / 'tools' / 'RVC' / 'RVC-beta-v2-0618' / 'runtime' / 'python.exe'
+        if not rvc_python.is_file():
+            self.skipTest("bundled RVC runtime not present in clean source checkout")
         import core.paths as paths
         import core.storage as storage
         with tempfile.TemporaryDirectory(prefix='amp release config ') as directory:
@@ -126,11 +129,11 @@ class RuntimePathTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='amp gpu paths ') as directory:
             app_root = Path(directory) / 'program'
             app_root.mkdir()
-            self.assertEqual(_gpu_lock_path(app_root), str(app_root / 'temp' / 'gpu.lock'))
+            self.assertEqual(_gpu_lock_path(app_root), str((app_root / 'temp' / 'gpu.lock').resolve()))
             (app_root / PORTABLE_RELEASE_MARKER).write_text(PORTABLE_RELEASE_CONTENT, encoding='ascii')
             data_root = Path(directory) / 'user data'
             with mock.patch.dict(os.environ, {DATA_ROOT_ENV: str(data_root)}):
-                self.assertEqual(_gpu_lock_path(app_root), str(data_root / 'temp' / 'gpu.lock'))
+                self.assertEqual(_gpu_lock_path(app_root), str((data_root / 'temp' / 'gpu.lock').resolve()))
 
     def test_development_tool_resolution_keeps_existing_precedence(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -172,7 +175,7 @@ class RuntimePathTests(unittest.TestCase):
             self.assertEqual(caller, before)
             self.assertEqual(child['KEEP_ME'], 'yes')
             self.assertEqual(child['PATH'].split(os.pathsep)[0], str(bin_dir))
-            self.assertEqual(child['NUMBA_CACHE_DIR'], str(root / 'cache' / 'numba'))
+            self.assertEqual(child['NUMBA_CACHE_DIR'], str((root / 'cache' / 'numba').resolve()))
             self.assertEqual(child['PYTHONDONTWRITEBYTECODE'], '1')
             self.assertIn(r'C:\Windows\System32', child['PATH'])
 
@@ -187,6 +190,8 @@ class RuntimePathTests(unittest.TestCase):
     def test_numba_jit_cache_is_redirected_to_release_data_root(self):
         root = Path(__file__).resolve().parents[1]
         python = root / 'tools' / 'RVC' / 'RVC-beta-v2-0618' / 'runtime' / 'python.exe'
+        if not python.is_file():
+            self.skipTest("bundled RVC runtime not present in clean source checkout")
         strict_roots = [root / 'runtime', root / 'core', root / 'tools' / 'RVC' / 'RVC-beta-v2-0618']
         before = {path.resolve() for base in strict_roots if base.exists()
                   for current, directories, _ in os.walk(base)
@@ -217,6 +222,8 @@ class RuntimePathTests(unittest.TestCase):
     def test_bundled_ffmpeg_version_and_vendor_load_audio_without_system_ffmpeg_path(self):
         root = Path(__file__).resolve().parents[1]
         python = root / 'tools' / 'RVC' / 'RVC-beta-v2-0618' / 'runtime' / 'python.exe'
+        if not python.is_file():
+            self.skipTest("bundled RVC runtime not present in clean source checkout")
         vendor = root / 'tools' / 'RVC' / 'RVC-beta-v2-0618'
         ffmpeg_bin = root / 'runtime' / 'bin'
         self.assertTrue((ffmpeg_bin / 'ffmpeg.exe').is_file())
