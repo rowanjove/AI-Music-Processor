@@ -75,6 +75,8 @@ class F0MethodTests(unittest.TestCase):
             resolve_f0_method("dio")
 
     def test_worker_routes_rmvpe_without_modifying_legacy_vendor(self):
+        if not (ROOT / "tools" / "RVC" / "RVC-beta-v2-0618" / "vc_infer_pipeline.py").is_file():
+            self.skipTest("local RVC vendor tree not present in clean checkout")
         worker = (ROOT / "core" / "rvc_worker.py").read_text(encoding="utf-8")
         cli = (ROOT / "process_music.py").read_text(encoding="utf-8")
         gui = (ROOT / "AI_Music_Processor.pyw").read_text(encoding="utf-8")
@@ -124,6 +126,8 @@ class F0MethodTests(unittest.TestCase):
             self.assertNotIn("rmvpe", argv)
 
     def test_catalog_rmvpe_probes_actual_weight(self):
+        if not (ROOT / "tools" / "RVC" / "RVC-beta-v2-0618" / "rmvpe.pt").is_file():
+            self.skipTest("local RVC rmvpe.pt weight not present in clean checkout")
         catalog = load_catalog(catalog_path(ROOT))
         item = next(component for component in catalog["components"] if component["id"] == "engine.f0.rmvpe")
         engine = next(component for component in catalog["components"] if component["id"] == "engine.rvc")

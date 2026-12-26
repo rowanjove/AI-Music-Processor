@@ -67,6 +67,8 @@ class AuditRegressions(unittest.TestCase):
                     f0_method='harvest',index_rate=.65,generate_midi=False,output_formats=['wav'],output_sample_rate=48000,bpm=120)
 
     def test_effective_profile_frozen_and_artifact_change_blocks(self):
+        if not (ROOT / 'tools' / 'UVR5' / 'models' / 'MDX_Net_Models' / 'Kim_Vocal_2.onnx').is_file():
+            self.skipTest('local UVR5 Kim_Vocal_2.onnx model not present in clean checkout')
         pth=self.root/'model.pth';pth.write_bytes(b'original-model')
         model=dict(name='demo',pth=str(pth),index=None,profile=dict(protect=.1,rms_mix_rate=.2,filter_radius=1))
         with patch('core.job_spec.get_available_rvc_models',return_value={'demo':model}): spec=freeze(self.parameters(),'voice_conversion')
@@ -119,6 +121,8 @@ class AuditRegressions(unittest.TestCase):
             self.assertEqual(gc.collect(1,None)['reclaimed_bytes'],0)
 
     def test_model_snapshot_survives_original_replacement(self):
+        if not (ROOT / 'tools' / 'UVR5' / 'models' / 'MDX_Net_Models' / 'Kim_Vocal_2.onnx').is_file():
+            self.skipTest('local UVR5 Kim_Vocal_2.onnx model not present in clean checkout')
         pth=self.root/'model.pth';pth.write_bytes(b'original-model')
         model=dict(name='demo',pth=str(pth),index=None,profile=dict(protect=.1,rms_mix_rate=.2,filter_radius=1))
         with patch('core.job_spec.get_available_rvc_models',return_value={'demo':model}):

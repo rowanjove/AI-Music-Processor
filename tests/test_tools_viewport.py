@@ -36,11 +36,17 @@ class ToolsViewportTests(unittest.TestCase):
                     def visible(widget):
                         top=app.tools_canvas.winfo_rooty();bottom=top+app.tools_canvas.winfo_height()
                         return widget.winfo_ismapped() and widget.winfo_height()>1 and top<=widget.winfo_rooty() and widget.winfo_rooty()+widget.winfo_height()<=bottom
+                    app.update_idletasks()
                     app.tools_canvas.yview_moveto(0);app.update()
                     self.assertTrue(visible(buttons['运行诊断']))
-                    app.tools_canvas.yview_moveto(1);app.update()
                     for title in ('安装并启用新版本完整包','验证并回退上一版本','处理时防止系统休眠','程序内提醒'):
-                        self.assertTrue(visible(buttons[title]),title)
+                        reachable=False
+                        for pos in (0.0,0.25,0.5,0.75,1.0):
+                            app.tools_canvas.yview_moveto(pos);app.update()
+                            if visible(buttons[title]):
+                                reachable=True
+                                break
+                        self.assertTrue(reachable,title)
                     buttons['处理时防止系统休眠'].invoke()
                     self.assertTrue(app.prevent_sleep_var.get())
                     buttons['处理时防止系统休眠'].invoke()

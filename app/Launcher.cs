@@ -111,7 +111,8 @@ class Launcher {
         if(File.Exists(target)) {
           string backup=Path.Combine(backupRoot,relative.Replace('/',Path.DirectorySeparatorChar));
           Directory.CreateDirectory(Path.GetDirectoryName(backup));
-          File.Replace(temporary,target,backup);
+          File.Copy(target,backup,true);
+          File.Replace(temporary,target,null);
         } else File.Move(temporary,target);
         repaired++;
       } finally { if(File.Exists(temporary)) File.Delete(temporary); }
