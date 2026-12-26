@@ -109,6 +109,9 @@ class SeparatorBenchmarkTests(unittest.TestCase):
         self.assertEqual(catalog["quality_acceptance"], "NOT_ASSESSED")
 
     def test_workspace_catalog_keeps_the_job_path_on_hp2(self):
+        hp2_path = ROOT / "tools" / "RVC" / "RVC-beta-v2-0618" / "uvr5_weights" / "HP2_all_vocals.pth"
+        if not hp2_path.is_file():
+            self.skipTest("local HP2 weights not present in clean checkout")
         catalog = separator_catalog()
         by_id = {row["id"]: row for row in catalog["backends"]}
         self.assertEqual(catalog["selectable"], ["hp2"])

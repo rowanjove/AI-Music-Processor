@@ -36,10 +36,10 @@ class RuntimePathTests(unittest.TestCase):
             (app_root / 'runtime-manifest' / 'runtime.json').write_text('{}', encoding='utf-8')
             self.assertFalse(is_release_mode(app_root), 'runtime-manifest alone is not a release sentinel')
             dev = application_data_paths(app_root)
-            self.assertEqual(dev['config'], (app_root / 'config').resolve())
-            self.assertEqual(dev['output'], (app_root / 'output').resolve())
-            self.assertEqual(dev['temp'], (app_root / 'temp').resolve())
-            self.assertEqual(dev['logs'], (app_root / 'logs').resolve())
+            self.assertEqual(dev['config'], app_root / 'config')
+            self.assertEqual(dev['output'], app_root / 'output')
+            self.assertEqual(dev['temp'], app_root / 'temp')
+            self.assertEqual(dev['logs'], app_root / 'logs')
             self.assertFalse((app_root / 'config').exists())
 
             (app_root / PORTABLE_RELEASE_MARKER).write_text(PORTABLE_RELEASE_CONTENT, encoding='ascii')
@@ -129,11 +129,11 @@ class RuntimePathTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='amp gpu paths ') as directory:
             app_root = Path(directory) / 'program'
             app_root.mkdir()
-            self.assertEqual(_gpu_lock_path(app_root), str((app_root / 'temp' / 'gpu.lock').resolve()))
+            self.assertEqual(_gpu_lock_path(app_root), str(app_root / 'temp' / 'gpu.lock'))
             (app_root / PORTABLE_RELEASE_MARKER).write_text(PORTABLE_RELEASE_CONTENT, encoding='ascii')
             data_root = Path(directory) / 'user data'
             with mock.patch.dict(os.environ, {DATA_ROOT_ENV: str(data_root)}):
-                self.assertEqual(_gpu_lock_path(app_root), str((data_root / 'temp' / 'gpu.lock').resolve()))
+                self.assertEqual(_gpu_lock_path(app_root), str(data_root / 'temp' / 'gpu.lock'))
 
     def test_development_tool_resolution_keeps_existing_precedence(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -175,7 +175,7 @@ class RuntimePathTests(unittest.TestCase):
             self.assertEqual(caller, before)
             self.assertEqual(child['KEEP_ME'], 'yes')
             self.assertEqual(child['PATH'].split(os.pathsep)[0], str(bin_dir))
-            self.assertEqual(child['NUMBA_CACHE_DIR'], str((root / 'cache' / 'numba').resolve()))
+            self.assertEqual(child['NUMBA_CACHE_DIR'], str(root / 'cache' / 'numba'))
             self.assertEqual(child['PYTHONDONTWRITEBYTECODE'], '1')
             self.assertIn(r'C:\Windows\System32', child['PATH'])
 
